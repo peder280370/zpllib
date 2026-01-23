@@ -28,6 +28,7 @@ export class GraphicCircleAnalyzer extends BaseAnalyzer {
       diameter: Math.max(diameter, 3),
       borderThickness: Math.min(borderThickness, Math.floor(diameter / 2)),
       lineColor,
+      reversePrint: context.reversePrint,
     });
   }
 }

@@ -35,6 +35,7 @@ export class GraphicDiagonalLineAnalyzer extends BaseAnalyzer {
       borderThickness,
       lineColor,
       orientation,
+      reversePrint: context.reversePrint,
     });
   }
 }

@@ -14,7 +14,11 @@ export class GraphicCircleDrawer extends BaseDrawer<GraphicCircleElement> {
     const y = context.toCanvasY(element.position.y);
     const diameter = context.toCanvasSize(element.diameter);
     const thickness = context.toCanvasSize(element.borderThickness);
-    const color = context.getLineColor(element.lineColor);
+    // Apply reverse print: invert color if reversePrint is true
+    const effectiveLineColor = element.reversePrint
+      ? (element.lineColor === 'B' ? 'W' : 'B')
+      : element.lineColor;
+    const color = context.getLineColor(effectiveLineColor);
 
     const radius = diameter / 2;
     const centerX = x + radius;
@@ -42,7 +46,7 @@ export class GraphicCircleDrawer extends BaseDrawer<GraphicCircleElement> {
       ctx.restore();
 
       // If white line color, fill inner with background
-      if (element.lineColor === 'W') {
+      if (effectiveLineColor === 'W') {
         ctx.fillStyle = context.options.backgroundColor;
         ctx.beginPath();
         ctx.arc(centerX, centerY, radius - thickness, 0, Math.PI * 2);

@@ -15,7 +15,11 @@ export class GraphicBoxDrawer extends BaseDrawer<GraphicBoxElement> {
     const width = context.toCanvasSize(element.width);
     const height = context.toCanvasSize(element.height);
     const thickness = context.toCanvasSize(element.borderThickness);
-    const color = context.getLineColor(element.lineColor);
+    // Apply reverse print: invert color if reversePrint is true
+    const effectiveLineColor = element.reversePrint
+      ? (element.lineColor === 'B' ? 'W' : 'B')
+      : element.lineColor;
+    const color = context.getLineColor(effectiveLineColor);
 
     ctx.fillStyle = color;
 
@@ -51,7 +55,7 @@ export class GraphicBoxDrawer extends BaseDrawer<GraphicBoxElement> {
       ctx.restore();
 
       // If white, we need to fill the border properly
-      if (element.lineColor === 'W') {
+      if (effectiveLineColor === 'W') {
         ctx.fillStyle = context.options.backgroundColor;
         this.drawRoundedRect(ctx, innerX, innerY, innerWidth, innerHeight, innerRadius);
         ctx.fill();

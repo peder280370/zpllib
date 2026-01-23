@@ -31,6 +31,7 @@ export class GraphicEllipseAnalyzer extends BaseAnalyzer {
       height,
       borderThickness: Math.min(borderThickness, Math.min(width, height) / 2),
       lineColor,
+      reversePrint: context.reversePrint,
     });
   }
 }

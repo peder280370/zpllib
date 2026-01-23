@@ -15,7 +15,11 @@ export class GraphicEllipseDrawer extends BaseDrawer<GraphicEllipseElement> {
     const width = context.toCanvasSize(element.width);
     const height = context.toCanvasSize(element.height);
     const thickness = context.toCanvasSize(element.borderThickness);
-    const color = context.getLineColor(element.lineColor);
+    // Apply reverse print: invert color if reversePrint is true
+    const effectiveLineColor = element.reversePrint
+      ? (element.lineColor === 'B' ? 'W' : 'B')
+      : element.lineColor;
+    const color = context.getLineColor(effectiveLineColor);
 
     const radiusX = width / 2;
     const radiusY = height / 2;
@@ -52,7 +56,7 @@ export class GraphicEllipseDrawer extends BaseDrawer<GraphicEllipseElement> {
       ctx.restore();
 
       // If white line color, fill inner with background
-      if (element.lineColor === 'W') {
+      if (effectiveLineColor === 'W') {
         ctx.fillStyle = context.options.backgroundColor;
         ctx.beginPath();
         ctx.ellipse(

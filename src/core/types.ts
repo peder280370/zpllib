@@ -179,6 +179,7 @@ export interface GraphicBoxElement extends ZplPositionedElement {
   borderThickness: number;
   lineColor: LineColor;
   cornerRounding: number;
+  reversePrint: boolean;
 }
 
 /**
@@ -189,6 +190,7 @@ export interface GraphicCircleElement extends ZplPositionedElement {
   diameter: number;
   borderThickness: number;
   lineColor: LineColor;
+  reversePrint: boolean;
 }
 
 /**
@@ -200,6 +202,7 @@ export interface GraphicEllipseElement extends ZplPositionedElement {
   height: number;
   borderThickness: number;
   lineColor: LineColor;
+  reversePrint: boolean;
 }
 
 /**
@@ -212,6 +215,7 @@ export interface GraphicDiagonalLineElement extends ZplPositionedElement {
   borderThickness: number;
   lineColor: LineColor;
   orientation: 'R' | 'L';
+  reversePrint: boolean;
 }
 
 /**

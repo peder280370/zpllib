@@ -15,7 +15,11 @@ export class GraphicDiagonalLineDrawer extends BaseDrawer<GraphicDiagonalLineEle
     const width = context.toCanvasSize(element.width);
     const height = context.toCanvasSize(element.height);
     const thickness = context.toCanvasSize(element.borderThickness);
-    const color = context.getLineColor(element.lineColor);
+    // Apply reverse print: invert color if reversePrint is true
+    const effectiveLineColor = element.reversePrint
+      ? (element.lineColor === 'B' ? 'W' : 'B')
+      : element.lineColor;
+    const color = context.getLineColor(effectiveLineColor);
 
     ctx.strokeStyle = color;
     ctx.lineWidth = thickness;

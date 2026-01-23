@@ -34,6 +34,7 @@ export class GraphicBoxAnalyzer extends BaseAnalyzer {
       borderThickness,
       lineColor,
       cornerRounding: Math.min(cornerRounding, 8),
+      reversePrint: context.reversePrint,
     });
   }
 }
