@@ -22,7 +22,14 @@ export class TextBlockDrawer extends BaseDrawer<TextBlockElement> {
     // Set up text rendering
     ctx.font = `${fontSize}px monospace`;
     ctx.textBaseline = 'top';
-    ctx.fillStyle = context.getForegroundColor(element.reversePrint);
+
+    // If reverse print, use difference composite operation
+    if (element.reversePrint) {
+      ctx.globalCompositeOperation = 'difference';
+      ctx.fillStyle = 'white';
+    } else {
+      ctx.fillStyle = context.getForegroundColor(false);
+    }
 
     // Wrap text
     const lines = this.wrapText(ctx, element.text, width, element.maxLines);
@@ -43,18 +50,6 @@ export class TextBlockDrawer extends BaseDrawer<TextBlockElement> {
         lineWidth,
         element.justification
       );
-
-      // If reverse print, draw background
-      if (element.reversePrint) {
-        ctx.fillStyle = context.getBackgroundColor(true);
-        ctx.fillRect(
-          lineX,
-          currentY,
-          lineWidth,
-          fontSize
-        );
-        ctx.fillStyle = context.getForegroundColor(true);
-      }
 
       ctx.fillText(line, textX, currentY);
       currentY += lineHeight;

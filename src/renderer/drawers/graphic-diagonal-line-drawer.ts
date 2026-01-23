@@ -15,13 +15,16 @@ export class GraphicDiagonalLineDrawer extends BaseDrawer<GraphicDiagonalLineEle
     const width = context.toCanvasSize(element.width);
     const height = context.toCanvasSize(element.height);
     const thickness = context.toCanvasSize(element.borderThickness);
-    // Apply reverse print: invert color if reversePrint is true
-    const effectiveLineColor = element.reversePrint
-      ? (element.lineColor === 'B' ? 'W' : 'B')
-      : element.lineColor;
-    const color = context.getLineColor(effectiveLineColor);
+    const color = context.getLineColor(element.lineColor);
 
-    ctx.strokeStyle = color;
+    // If reverse print, use difference composite operation with white
+    if (element.reversePrint) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'difference';
+      ctx.strokeStyle = 'white';
+    } else {
+      ctx.strokeStyle = color;
+    }
     ctx.lineWidth = thickness;
     ctx.lineCap = 'square';
 
@@ -38,5 +41,10 @@ export class GraphicDiagonalLineDrawer extends BaseDrawer<GraphicDiagonalLineEle
     }
 
     ctx.stroke();
+
+    // Restore context if reverse print was applied
+    if (element.reversePrint) {
+      ctx.restore();
+    }
   }
 }

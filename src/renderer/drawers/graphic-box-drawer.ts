@@ -15,13 +15,16 @@ export class GraphicBoxDrawer extends BaseDrawer<GraphicBoxElement> {
     const width = context.toCanvasSize(element.width);
     const height = context.toCanvasSize(element.height);
     const thickness = context.toCanvasSize(element.borderThickness);
-    // Apply reverse print: invert color if reversePrint is true
-    const effectiveLineColor = element.reversePrint
-      ? (element.lineColor === 'B' ? 'W' : 'B')
-      : element.lineColor;
-    const color = context.getLineColor(effectiveLineColor);
+    const color = context.getLineColor(element.lineColor);
 
-    ctx.fillStyle = color;
+    // If reverse print, use difference composite operation with white
+    if (element.reversePrint) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'difference';
+      ctx.fillStyle = 'white';
+    } else {
+      ctx.fillStyle = color;
+    }
 
     // Calculate corner rounding
     // Rounding 0-8 maps to percentage of the shorter dimension
@@ -54,12 +57,17 @@ export class GraphicBoxDrawer extends BaseDrawer<GraphicBoxElement> {
 
       ctx.restore();
 
-      // If white, we need to fill the border properly
-      if (effectiveLineColor === 'W') {
+      // If not reverse print and white line color, fill inner with background
+      if (!element.reversePrint && element.lineColor === 'W') {
         ctx.fillStyle = context.options.backgroundColor;
         this.drawRoundedRect(ctx, innerX, innerY, innerWidth, innerHeight, innerRadius);
         ctx.fill();
       }
+    }
+
+    // Restore context if reverse print was applied
+    if (element.reversePrint) {
+      ctx.restore();
     }
   }
 

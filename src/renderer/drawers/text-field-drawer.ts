@@ -33,13 +33,13 @@ export class TextFieldDrawer extends BaseDrawer<TextFieldElement> {
     // Set up text rendering
     ctx.font = `${fontSize}px monospace`;
     ctx.textBaseline = 'top';
-    ctx.fillStyle = context.getForegroundColor(element.reversePrint);
 
-    // If reverse print, draw background
+    // If reverse print, use difference composite operation
     if (element.reversePrint) {
-      ctx.fillStyle = context.getBackgroundColor(true);
-      ctx.fillRect(pos.x, pos.y, textWidth, textHeight);
-      ctx.fillStyle = context.getForegroundColor(true);
+      ctx.globalCompositeOperation = 'difference';
+      ctx.fillStyle = 'white';
+    } else {
+      ctx.fillStyle = context.getForegroundColor(false);
     }
 
     // Handle font width scaling

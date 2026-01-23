@@ -15,18 +15,21 @@ export class GraphicEllipseDrawer extends BaseDrawer<GraphicEllipseElement> {
     const width = context.toCanvasSize(element.width);
     const height = context.toCanvasSize(element.height);
     const thickness = context.toCanvasSize(element.borderThickness);
-    // Apply reverse print: invert color if reversePrint is true
-    const effectiveLineColor = element.reversePrint
-      ? (element.lineColor === 'B' ? 'W' : 'B')
-      : element.lineColor;
-    const color = context.getLineColor(effectiveLineColor);
+    const color = context.getLineColor(element.lineColor);
 
     const radiusX = width / 2;
     const radiusY = height / 2;
     const centerX = x + radiusX;
     const centerY = y + radiusY;
 
-    ctx.fillStyle = color;
+    // If reverse print, use difference composite operation with white
+    if (element.reversePrint) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'difference';
+      ctx.fillStyle = 'white';
+    } else {
+      ctx.fillStyle = color;
+    }
 
     if (thickness >= Math.min(radiusX, radiusY)) {
       // Filled ellipse
@@ -55,8 +58,8 @@ export class GraphicEllipseDrawer extends BaseDrawer<GraphicEllipseElement> {
       ctx.fill();
       ctx.restore();
 
-      // If white line color, fill inner with background
-      if (effectiveLineColor === 'W') {
+      // If not reverse print and white line color, fill inner with background
+      if (!element.reversePrint && element.lineColor === 'W') {
         ctx.fillStyle = context.options.backgroundColor;
         ctx.beginPath();
         ctx.ellipse(
@@ -70,6 +73,11 @@ export class GraphicEllipseDrawer extends BaseDrawer<GraphicEllipseElement> {
         );
         ctx.fill();
       }
+    }
+
+    // Restore context if reverse print was applied
+    if (element.reversePrint) {
+      ctx.restore();
     }
   }
 }

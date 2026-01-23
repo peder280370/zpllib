@@ -14,17 +14,20 @@ export class GraphicCircleDrawer extends BaseDrawer<GraphicCircleElement> {
     const y = context.toCanvasY(element.position.y);
     const diameter = context.toCanvasSize(element.diameter);
     const thickness = context.toCanvasSize(element.borderThickness);
-    // Apply reverse print: invert color if reversePrint is true
-    const effectiveLineColor = element.reversePrint
-      ? (element.lineColor === 'B' ? 'W' : 'B')
-      : element.lineColor;
-    const color = context.getLineColor(effectiveLineColor);
+    const color = context.getLineColor(element.lineColor);
 
     const radius = diameter / 2;
     const centerX = x + radius;
     const centerY = y + radius;
 
-    ctx.fillStyle = color;
+    // If reverse print, use difference composite operation with white
+    if (element.reversePrint) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'difference';
+      ctx.fillStyle = 'white';
+    } else {
+      ctx.fillStyle = color;
+    }
 
     if (thickness >= radius) {
       // Filled circle
@@ -45,13 +48,18 @@ export class GraphicCircleDrawer extends BaseDrawer<GraphicCircleElement> {
       ctx.fill();
       ctx.restore();
 
-      // If white line color, fill inner with background
-      if (effectiveLineColor === 'W') {
+      // If not reverse print and white line color, fill inner with background
+      if (!element.reversePrint && element.lineColor === 'W') {
         ctx.fillStyle = context.options.backgroundColor;
         ctx.beginPath();
         ctx.arc(centerX, centerY, radius - thickness, 0, Math.PI * 2);
         ctx.fill();
       }
+    }
+
+    // Restore context if reverse print was applied
+    if (element.reversePrint) {
+      ctx.restore();
     }
   }
 }
