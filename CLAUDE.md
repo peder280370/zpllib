@@ -70,3 +70,9 @@ Each element has a `type` literal property for exhaustive type checking.
 4. Create drawer in `src/renderer/drawers/` extending `BaseDrawer`
 5. Register drawer in `getBuiltinDrawers()`
 6. If barcode: update `field-separator.ts` switch statement
+
+## Git Commit Guidelines
+
+When creating commits:
+- Follow conventional commit format
+- Do not include AI attribution in commit messages

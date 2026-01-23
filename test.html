@@ -3,6 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <title>ZPL Preview</title>
+  <script type="importmap">
+  {
+    "imports": {
+      "bwip-js": "https://unpkg.com/bwip-js@4/dist/bwip-js.mjs"
+    }
+  }
+  </script>
   <style>
     body { font-family: sans-serif; padding: 20px; }
     canvas { border: 1px solid #ccc; background: white; }
@@ -19,6 +26,7 @@
 ^FO50,50^A0N,50,50^FDHello World^FS
 ^FO50,120^GB200,3,3^FS
 ^FO50,140^A0N,30,30^FDTest Label^FS
+^FO50,180^BCN,80,Y,N,N^FD12345^FS
 ^XZ</textarea>
 
   <br>
