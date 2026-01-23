@@ -17,10 +17,83 @@
     button { margin: 10px 0; padding: 8px 16px; }
     #warnings { color: orange; }
     #error { color: red; }
+
+    .settings-panel {
+      background: #f5f5f5;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      padding: 15px;
+      margin-bottom: 15px;
+    }
+    .settings-panel h3 {
+      margin: 0 0 12px 0;
+      font-size: 14px;
+      color: #333;
+    }
+    .settings-row {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 10px;
+    }
+    .settings-row:last-child {
+      margin-bottom: 0;
+    }
+    .settings-row label {
+      font-size: 13px;
+      color: #555;
+      min-width: 90px;
+    }
+    .settings-row select,
+    .settings-row input[type="number"] {
+      padding: 4px 8px;
+      border: 1px solid #ccc;
+      border-radius: 3px;
+      font-size: 13px;
+    }
+    .settings-row input[type="number"] {
+      width: 60px;
+    }
+    .dimension-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dimension-group span {
+      font-size: 13px;
+      color: #555;
+    }
   </style>
 </head>
 <body>
   <h1>ZPL Preview</h1>
+
+  <div class="settings-panel">
+    <h3>Label Settings</h3>
+    <div class="settings-row">
+      <label for="density">Print Density:</label>
+      <select id="density">
+        <option value="152">152 dpi</option>
+        <option value="203" selected>203 dpi</option>
+        <option value="300">300 dpi</option>
+        <option value="600">600 dpi</option>
+      </select>
+    </div>
+    <div class="settings-row">
+      <label>Label Size:</label>
+      <div class="dimension-group">
+        <span>Width</span>
+        <input type="number" id="labelWidth" value="4" min="0.1" step="0.1">
+        <span>Height</span>
+        <input type="number" id="labelHeight" value="6" min="0.1" step="0.1">
+        <select id="units">
+          <option value="in" selected>in</option>
+          <option value="cm">cm</option>
+          <option value="mm">mm</option>
+        </select>
+      </div>
+    </div>
+  </div>
 
   <textarea id="zpl">^XA
 ^FO50,50^A0N,50,50^FDHello World^FS
@@ -36,16 +109,54 @@
   <div id="error"></div>
 
   <br>
-  <canvas id="canvas" width="400" height="300"></canvas>
+  <canvas id="canvas"></canvas>
 
   <script type="module">
     import { parseZpl, renderLabel } from './dist/index.js';
+
+    function convertToDots(value, unit, dpi) {
+      switch (unit) {
+        case 'in':
+          return Math.round(value * dpi);
+        case 'cm':
+          return Math.round(value * dpi / 2.54);
+        case 'mm':
+          return Math.round(value * dpi / 25.4);
+        default:
+          return Math.round(value * dpi);
+      }
+    }
 
     window.render = async function() {
       const zpl = document.getElementById('zpl').value;
       const canvas = document.getElementById('canvas');
       const warningsDiv = document.getElementById('warnings');
       const errorDiv = document.getElementById('error');
+
+      const dpi = parseInt(document.getElementById('density').value, 10);
+      const width = parseFloat(document.getElementById('labelWidth').value);
+      const height = parseFloat(document.getElementById('labelHeight').value);
+      const unit = document.getElementById('units').value;
+
+      const widthDots = convertToDots(width, unit, dpi);
+      const heightDots = convertToDots(height, unit, dpi);
+
+      // Set canvas resolution
+      canvas.width = widthDots;
+      canvas.height = heightDots;
+
+      // Calculate scale factor based on CSS max dimensions
+      const maxWidth = 500;
+      const maxHeight = 600;
+      const scaleFactor = Math.min(maxWidth / widthDots, maxHeight / heightDots, 1);
+
+      // Apply CSS size for display
+      canvas.style.width = (widthDots * scaleFactor) + 'px';
+      canvas.style.height = (heightDots * scaleFactor) + 'px';
+
+      // Reset context transform for clean rendering
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
 
       warningsDiv.textContent = '';
       errorDiv.textContent = '';
@@ -59,10 +170,7 @@
 
         if (labels.length > 0) {
           const label = labels[0];
-          canvas.width = label.width;
-          canvas.height = label.height;
-
-          await renderLabel(label, canvas, { dpi: 203 });
+          await renderLabel(label, canvas, { dpi });
         }
       } catch (err) {
         console.error('Error:', err);

@@ -58,6 +58,14 @@ export class RenderContext {
   }
 
   /**
+   * Convert dots to millimeters based on DPI
+   * Used for bwip-js which expects dimensions in mm
+   */
+  dotsToMm(dots: number): number {
+    return (dots / this.options.dpi) * 25.4;
+  }
+
+  /**
    * Get the foreground color (considering reverse print)
    */
   getForegroundColor(reversePrint: boolean = false): string {

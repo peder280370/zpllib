@@ -22,8 +22,10 @@ export class Barcode128Drawer extends BaseDrawer<Barcode128Element> {
 
   async draw(element: Barcode128Element, context: RenderContext): Promise<void> {
     const ctx = context.ctx;
-    const height = context.toCanvasSize(element.height);
-    const moduleWidth = element.moduleWidth;
+    // Convert height from dots to mm for bwip-js
+    const heightMm = context.dotsToMm(element.height);
+    // Compensate for DPI scaling: bwip-js renders at 72 DPI, we scale by dpi/72 when drawing
+    const bwipScale = (element.moduleWidth + 1) * (72 / context.options.dpi);
 
     // Create a temporary canvas for the barcode
     const tempCanvas = this.createTempCanvas();
@@ -36,8 +38,8 @@ export class Barcode128Drawer extends BaseDrawer<Barcode128Element> {
       const bwipOptions: BwipOptions = {
         bcid: 'code128',
         text: element.data,
-        height: height / 2,
-        scale: moduleWidth,
+        height: heightMm,
+        scale: bwipScale,
         includetext: element.printInterpretationLine,
         textxalign: 'center',
       };
@@ -52,18 +54,20 @@ export class Barcode128Drawer extends BaseDrawer<Barcode128Element> {
       // Apply orientation and draw to main canvas
       context.save();
 
-      const barcodeWidth = tempCanvas.width;
-      const barcodeHeight = tempCanvas.height;
+      // bwip-js renders at 72 DPI, scale to target DPI
+      const renderScale = (context.options.dpi / 72) * context.options.scale;
+      const scaledWidth = tempCanvas.width * renderScale;
+      const scaledHeight = tempCanvas.height * renderScale;
 
       const pos = context.applyOrientation(
         element.position.x,
         element.position.y,
-        barcodeWidth / context.toCanvasSize(1),
-        barcodeHeight / context.toCanvasSize(1),
+        scaledWidth / context.options.scale,
+        scaledHeight / context.options.scale,
         element.orientation
       );
 
-      ctx.drawImage(tempCanvas, pos.x, pos.y);
+      ctx.drawImage(tempCanvas, pos.x, pos.y, scaledWidth, scaledHeight);
 
       context.restore();
     } catch (error) {
