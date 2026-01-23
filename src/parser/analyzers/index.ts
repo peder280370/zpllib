@@ -20,6 +20,7 @@ export { FieldBlockAnalyzer } from './field-block.js';
 export { FieldReverseAnalyzer } from './field-reverse.js';
 export { DownloadGraphicsAnalyzer } from './download-graphics.js';
 export { RecallGraphicAnalyzer } from './recall-graphic.js';
+export { CommentAnalyzer } from './comment.js';
 
 import { CommandAnalyzer } from '../command-registry.js';
 import { LabelStartAnalyzer, LabelEndAnalyzer } from './label-start.js';
@@ -43,6 +44,7 @@ import { FieldBlockAnalyzer } from './field-block.js';
 import { FieldReverseAnalyzer } from './field-reverse.js';
 import { DownloadGraphicsAnalyzer } from './download-graphics.js';
 import { RecallGraphicAnalyzer } from './recall-graphic.js';
+import { CommentAnalyzer } from './comment.js';
 
 /**
  * Get all built-in command analyzers
@@ -82,5 +84,8 @@ export function getBuiltinAnalyzers(): CommandAnalyzer[] {
     new BarcodeDataMatrixAnalyzer(),
     new BarcodeAztecAnalyzer(),
     new BarcodePDF417Analyzer(),
+
+    // Utility commands
+    new CommentAnalyzer(),
   ];
 }
