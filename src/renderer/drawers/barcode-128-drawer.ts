@@ -25,7 +25,7 @@ export class Barcode128Drawer extends BaseDrawer<Barcode128Element> {
     // Convert height from dots to mm for bwip-js
     const heightMm = context.dotsToMm(element.height);
     // Compensate for DPI scaling: bwip-js renders at 72 DPI, we scale by dpi/72 when drawing
-    const bwipScale = (element.moduleWidth + 1) * (72 / context.options.dpi);
+    const bwipScale = element.moduleWidth * (72 / context.options.dpi);
 
     // Create a temporary canvas for the barcode
     const tempCanvas = this.createTempCanvas();
