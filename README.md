@@ -164,6 +164,11 @@ fs.writeFileSync('label.png', buffer);
 | `^B7` | PDF417 |
 | `^BY` | Barcode field defaults |
 
+### Utility Commands
+| Command | Description |
+|---------|-------------|
+| `^FX` | Comment (non-printing) |
+
 ## API Reference
 
 ### `renderZpl(zpl, canvas, options?)`
